@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>스티커 설정</title><style>
+body{font-family:-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:#fff8c9;color:#5b3f00;padding:18px;margin:0}
+h2{margin:0 0 12px}label{display:block;margin:12px 0 4px;font-weight:700;font-size:14px}
+input[type=range]{width:100%}.v{float:right;font-weight:400}select{width:100%;padding:6px}
+.chk{display:flex;align-items:center;gap:8px;margin:12px 0;font-weight:700;font-size:14px}.chk input{width:18px;height:18px}
+button{margin:14px 6px 0 0;padding:9px 16px;border:0;border-radius:18px;font-weight:800;background:#e5483b;color:#fff;cursor:pointer}button.s{background:#fff;color:#5b3f00;border:1px solid #d9c36a}
+small{display:block;margin-top:10px;line-height:1.5;color:#7a5c14}
+</style></head><body><h2>스티커 설정</h2>
+<small>앱은 화면 아래쪽(Windows) 또는 위쪽 메뉴 막대(macOS)의 트레이 아이콘에서 다시 열 수 있어요.</small>
+<label>위치 방식</label><select id="placement"><option value="random">무작위 (화면 어디든)</option><option value="edges">가장자리 위주</option></select>
+<label>새 스티커가 나오는 간격 <span class="v"><span id="a1"></span>~<span id="a2"></span>초</span></label>
+<input type="range" id="minSec" min="3" max="300"><input type="range" id="maxSec" min="5" max="600">
+<label>화면에 동시에 남는 최대 개수 <span class="v" id="a3"></span></label><input type="range" id="maxCount" min="1" max="30">
+<label>크기 <span class="v" id="a4"></span></label><input type="range" id="scale" min="40" max="200">
+<label>투명도 <span class="v" id="a5"></span></label><input type="range" id="opacity" min="20" max="100">
+<div class="chk"><input type="checkbox" id="sound"><span>터지는 소리</span></div>
+<div class="chk"><input type="checkbox" id="useDefaults"><span>기본 스티커도 함께 사용</span></div>
+<div class="chk"><input type="checkbox" id="autoStart"><span>컴퓨터를 켤 때 자동 실행</span></div>
+<button id="save">저장</button><button class="s" id="folder">내 스티커 폴더 열기</button>
+<small>내 스티커: 배경이 투명한 PNG를 폴더에 넣고 트레이 메뉴의 '스티커 새로고침'을 누르면 에폭시 효과가 자동으로 입혀져요.<br>단축키: Ctrl/Cmd+Shift+B 숨기기, Ctrl/Cmd+Shift+P 일시정지</small>
+<script>
+const $=id=>document.getElementById(id);let cur={};
+function show(){$('a1').textContent=$('minSec').value;$('a2').textContent=$('maxSec').value;$('a3').textContent=$('maxCount').value;$('a4').textContent=$('scale').value+'%';$('a5').textContent=$('opacity').value+'%';}
+['minSec','maxSec','maxCount','scale','opacity'].forEach(i=>$(i).oninput=show);
+api.getConfig().then(c=>{cur=c.settings;$('placement').value=cur.placement;$('minSec').value=cur.minSec;$('maxSec').value=cur.maxSec;$('maxCount').value=cur.maxCount;$('scale').value=Math.round(cur.scale*100);$('opacity').value=Math.round(cur.opacity*100);
+ $('sound').checked=cur.sound;$('useDefaults').checked=cur.useDefaults;$('autoStart').checked=cur.autoStart;show();});
+$('save').onclick=()=>{let mn=+$('minSec').value,mx=+$('maxSec').value;if(mx<mn)mx=mn;api.saveSettings({placement:$('placement').value,minSec:mn,maxSec:mx,maxCount:+$('maxCount').value,scale:$('scale').value/100,opacity:$('opacity').value/100,sound:$('sound').checked,useDefaults:$('useDefaults').checked,autoStart:$('autoStart').checked}).then(()=>{$('save').textContent='저장됨 ✓';setTimeout(()=>$('save').textContent='저장',1200);});};
+$('folder').onclick=()=>api.openFolder();
+</script></body></html>
